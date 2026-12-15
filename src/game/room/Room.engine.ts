@@ -4,7 +4,7 @@ import { Matrix } from '../../engine/lib/util/Matrix'
 import { RoomImager } from '../imager/room.imager'
 import { IsoPointObject } from '../../engine/lib/IsoPoint'
 import { RoomModel } from './types/room.model'
-import { AvatarImager } from '../imager/avatar/human-imager'
+import { EternalAvatarAdapter } from '../imager/avatar/eternal'
 import { RoomUser } from './users/RoomUser'
 import { PRIORITY } from './room.constants'
 import { FloorRenderer } from './floor/FloorRenderer'
@@ -23,7 +23,7 @@ export class RoomEngine {
   constructor(
     public readonly appProvider: ApplicationProvider,
     public readonly roomImager: RoomImager,
-    public readonly avatarImager: AvatarImager
+    public readonly eternalAvatarAdapter: EternalAvatarAdapter
   ) {
     this.appProvider.app.ticker.add((delta) => this.tick(delta))
   }
