@@ -8,7 +8,6 @@ import { ApplicationProvider } from '../../game/pixi/application.provider'
 import { RoomProvider } from '../../game/room/room.provider'
 import { Matrix } from '../../engine/lib/util/Matrix'
 import { Sprite, Graphics } from 'pixi.js-legacy'
-import { Loader } from '../../engine/loader'
 import { gameRef } from '../../game'
 import { ModuleRef } from 'injets'
 import { GameModule } from '../../game/game.module'
@@ -21,7 +20,6 @@ export default class GameView extends Vue {
   @Provide() app : ApplicationProvider = gameRef.get(ApplicationProvider)
   @Provide() game = gameRef
   @Provide() room: RoomProvider = gameRef.get(RoomProvider)
-  @Provide() loader: Loader = gameRef.get(Loader)
 
   isLoaded = false
   isMounted = false
@@ -45,7 +43,7 @@ export default class GameView extends Vue {
         abc: {
           id: '1',
           name: 'user_1',
-          look: 'hd-180-1.hr-110-61.ch-210-66.lg-280-110.sh-305-62',
+          look: 'eternal:stardust-wayfinder',
           action: 'std',
           direction: 2,
           head_direction: 2,
@@ -54,15 +52,15 @@ export default class GameView extends Vue {
           z: 8
         },
       },
-      heightmap: Matrix.fromLegacyString(`
-        000000000
-        000000000
-        000000000
-        000000000
-        000000000
-        000000000
-        000000000
-        000000000
+        heightmap: Matrix.fromLegacyString(`
+        00000000
+        01111110
+        01111110
+        01111110
+        01111110
+        01111110
+        01111110
+        00000000
       `),
     })
   }

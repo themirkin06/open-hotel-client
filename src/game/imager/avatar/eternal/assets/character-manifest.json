@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "eternal.pixel-avatar.v1",
+  "name": "Eternal Studio Pixel Avatar",
+  "atlas": {
+    "width": 256,
+    "height": 256,
+    "columns": 4,
+    "rows": 4,
+    "frameWidth": 64,
+    "frameHeight": 64
+  },
+  "directions": {
+    "south": { "column": 0, "view": "front" },
+    "west": { "column": 1, "view": "screen-left profile" },
+    "north": { "column": 2, "view": "back" },
+    "east": { "column": 3, "view": "screen-right profile" }
+  },
+  "animations": {
+    "idle": { "rows": [0, 1], "framesPerSecond": 2, "loop": true },
+    "walk": { "rows": [2, 3], "framesPerSecond": 8, "loop": true }
+  },
+  "layerOrder": ["body", "clothing", "hair", "eyes", "accessories"],
+  "layers": {
+    "body": { "file": "stardust-body.png", "slot": "body", "zIndex": 0, "tintable": false },
+    "clothing": { "file": "stardust-clothing.png", "slot": "clothing", "zIndex": 10, "tintable": true },
+    "hair": { "file": "stardust-hair.png", "slot": "hair", "zIndex": 20, "tintable": true },
+    "eyes": { "file": "stardust-eyes.png", "slot": "eyes", "zIndex": 30, "tintable": true },
+    "accessories": { "file": "stardust-accessories.png", "slot": "accessory", "zIndex": 40, "tintable": true }
+  },
+  "partOptions": {
+    "hair": [
+      { "id": "midnight-bob", "label": "Midnight Bob", "tint": "#FFFFFF" },
+      { "id": "moonlit-bob", "label": "Moonlit Bob", "tint": "#B9D8FF" },
+      { "id": "ember-bob", "label": "Ember Bob", "tint": "#F6A875" }
+    ],
+    "eyes": [
+      { "id": "tideglass", "label": "Tideglass Eyes", "tint": "#FFFFFF" },
+      { "id": "amethyst", "label": "Amethyst Eyes", "tint": "#D2A4FF" },
+      { "id": "sunstone", "label": "Sunstone Eyes", "tint": "#FFD07A" }
+    ],
+    "clothing": [
+      { "id": "astral-cloak", "label": "Astral Cloak", "tint": "#FFFFFF" },
+      { "id": "verdant-cloak", "label": "Verdant Cloak", "tint": "#A1E5B5" },
+      { "id": "ember-cloak", "label": "Ember Cloak", "tint": "#F0A284" }
+    ],
+    "accessory": [
+      { "id": "wayfinder-kit", "label": "Wayfinder Compass and Scarf", "tint": "#FFFFFF", "visible": true },
+      { "id": "starlight-kit", "label": "Starlight Set", "tint": "#F6D782", "visible": true },
+      { "id": "none", "label": "No Accessory", "visible": false }
+    ]
+  },
+  "characters": {
+    "stardust-wayfinder": {
+      "name": "Stardust Wayfinder",
+      "description": "A calm traveler who follows old constellations.",
+      "parts": {
+        "hair": "midnight-bob",
+        "eyes": "tideglass",
+        "clothing": "astral-cloak",
+        "accessory": "wayfinder-kit"
+      }
+    },
+    "verdant-oracle": {
+      "name": "Verdant Oracle",
+      "description": "A forest guide with a quiet, curious gaze.",
+      "parts": {
+        "hair": "moonlit-bob",
+        "eyes": "amethyst",
+        "clothing": "verdant-cloak",
+        "accessory": "starlight-kit"
+      }
+    }
+  },
+  "assetSources": {
+    "source-artwork": {
+      "file": "source/stardust-wayfinder.png",
+      "origin": "Generated specifically for Eternal Studio with OpenAI image_gen.",
+      "generatedAt": "2026-12-15",
+      "prompt": "Original anime-inspired fantasy wayfinder in a 4 by 4 sprite atlas: four directions (front, screen-left, back, screen-right); two idle frames and two walking frames per direction; midnight-blue hair, teal eyes, coral scarf, cream tunic, violet cloak, leggings, boots, and a brass star compass; transparent background; no references to existing game characters.",
+      "license": "MIT",
+      "terms": "https://openai.com/policies/terms-of-use/",
+      "rightsNote": "OpenAI Terms of Use state that, as between the user and OpenAI and to the extent permitted by law, the user owns the output. This asset is distributed under this repository's MIT license. Review generated output for third-party similarity before release."
+    },
+    "layer-atlases": {
+      "files": [
+        "stardust-body.png",
+        "stardust-clothing.png",
+        "stardust-accessories.png",
+        "stardust-hair.png",
+        "stardust-eyes.png"
+      ],
+      "origin": "Derived only from source-artwork by 64x64 nearest-neighbor atlas reduction and deterministic color/region masking; no external or Habbo assets used.",
+      "license": "MIT",
+      "terms": "https://openai.com/policies/terms-of-use/",
+      "rightsNote": "All five sheets retain the source-artwork attribution and rights note."
+    }
+  }
+}

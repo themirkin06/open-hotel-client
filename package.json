@@ -3,6 +3,7 @@
   "license": "MIT",
   "scripts": {
     "changelog": "conventional-changelog -p angular -r 2 -i CHANGELOG.md -s",
+    "test": "node --test test",
     "dev": "webpack-dev-server",
     "start": "sh start.sh",
     "build": "webpack -p"

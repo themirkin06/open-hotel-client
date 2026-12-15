@@ -72,7 +72,7 @@ export default {
           abc: {
             id: '1',
             name: 'user_1',
-            look: 'hd-180-1.hr-110-61.ch-210-66.lg-280-110.sh-305-62',
+            look: 'eternal:stardust-wayfinder',
             action: 'std',
             direction: 2,
             head_direction: 2,

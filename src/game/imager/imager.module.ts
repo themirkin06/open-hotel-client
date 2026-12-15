@@ -1,9 +1,9 @@
 import { Module } from 'injets'
-import { AvatarImager } from './avatar'
 import { RoomImager } from './room.imager'
+import { EternalAvatarAdapter } from './avatar/eternal'
 
 @Module({
-  providers: [AvatarImager, RoomImager],
-  exports: [AvatarImager, RoomImager],
+  providers: [EternalAvatarAdapter, RoomImager],
+  exports: [EternalAvatarAdapter, RoomImager],
 })
 export class ImagerModule {}

@@ -1,173 +1,194 @@
 <template>
   <div class="oh-wardrobe">
-    <px-tab-list>
-      <px-tab-list-item v-model="tab" @click.native="type = 'hd'" target="face">Rosto</px-tab-list-item>
-      <px-tab-list-item v-model="tab" @click.native="type = 'hr'" target="head">Cabeça</px-tab-list-item>
-      <px-tab-list-item v-model="tab" @click.native="type = 'ch'" target="torso">Torso</px-tab-list-item>
-      <px-tab-list-item v-model="tab" @click.native="type = 'lg'" target="lower">Pernas</px-tab-list-item>
-    </px-tab-list>
-    <div class="row">
-      <px-tab-container class="column oh-wardrobe-tabs">
-        <px-tab-view v-model="tab" class="oh-wardrobe-tab" name="face">
-          <div class="oh-wardrobe-tab-parts">
-            <wd-button name="male" :active="gender === 'M'" @click="gender = 'M'">Menino</wd-button>
-            <wd-button name="female" :active="gender === 'F'" @click="gender = 'F'">Menina</wd-button>
-          </div>
-          <oh-picker v-model="figure" type="hd" :gender="gender" />
-        </px-tab-view>
-        <px-tab-view v-model="tab" class="oh-wardrobe-tab" name="head">
-          <div class="oh-wardrobe-tab-parts">
-            <wd-button
-              v-for="v in buttons.head"
-              :key="v"
-              :name="v"
-              :active="type === v"
-              @click="type = v"
-            ></wd-button>
-          </div>
-          <oh-picker v-model="figure" :type="type" :gender="gender" />
-        </px-tab-view>
-        <px-tab-view v-model="tab" class="oh-wardrobe-tab" name="torso">
-          <div class="oh-wardrobe-tab-parts">
-            <wd-button
-              v-for="v in buttons.torso"
-              :key="v"
-              :name="v"
-              :active="type === v"
-              @click="type = v"
-            ></wd-button>
-          </div>
-          <oh-picker v-model="figure" :type="type" :gender="gender" />
-        </px-tab-view>
-        <px-tab-view v-model="tab" class="oh-wardrobe-tab" name="lower">
-          <div class="oh-wardrobe-tab-parts">
-            <wd-button
-              v-for="v in buttons.lower"
-              :key="v"
-              :name="v"
-              :active="type === v"
-              @click="type = v"
-            ></wd-button>
-          </div>
-          <oh-picker v-model="figure" :type="type" :gender="gender" />
-        </px-tab-view>
-      </px-tab-container>
-      <div class="column oh-wardrobe-preview">
-        <img :src="`https://www.habbo.com/habbo-imaging/avatarimage?figure=${encodedFigure}`" alt />
-        <br />
-        <textarea v-model="encodedFigure" cols="24" rows="10" readonly style="resize: none"></textarea>
-      </div>
-      <div class="column oh-wardrobe-looks"></div>
+    <header class="oh-wardrobe-header">
+      <strong>Eternal Studio · Gardırop</strong>
+      <span>Özgün saç, göz, kıyafet ve aksesuar katmanları</span>
+    </header>
+
+    <div class="oh-wardrobe-content">
+      <section class="oh-wardrobe-controls">
+        <label for="eternal-character">Karakter</label>
+        <select id="eternal-character" v-model="characterId" @change="selectCharacter">
+          <option v-for="(character, id) in manifest.characters" :key="id" :value="id">
+            {{ character.name }}
+          </option>
+        </select>
+
+        <div v-for="(options, slot) in manifest.partOptions" :key="slot" class="oh-wardrobe-part">
+          <label :for="`eternal-${slot}`">{{ partLabels[slot] }}</label>
+          <select :id="`eternal-${slot}`" v-model="selectedParts[slot]" @change="renderPreview">
+            <option v-for="option in options" :key="option.id" :value="option.id">
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+
+        <p class="oh-wardrobe-look">{{ encodedLook }}</p>
+      </section>
+
+      <section class="oh-wardrobe-preview">
+        <canvas ref="preview" aria-label="Karakter önizlemesi"></canvas>
+      </section>
     </div>
   </div>
 </template>
 
 <script>
-import Vue from 'vue'
-import OhPalette from './palette'
-import WdButton from './part-button'
-import { Loader } from '../../engine/loader'
-import { ApplicationProvider } from '../../game/pixi/application.provider'
-import { Sprite } from 'pixi.js-legacy'
-import { ImagerModule } from '../../game/imager/imager.module'
-import { HumanFigure } from '../../game/imager/avatar/util/figure'
-import OhPicker from './picker.vue'
-import { AvatarImager } from '../../game/imager/avatar'
+import { Application } from 'pixi.js-legacy'
+import manifest from '../../game/imager/avatar/eternal/assets/character-manifest.json'
+import { EternalAvatarAdapter, encodeEternalLook } from '../../game/imager/avatar/eternal'
 
 export default {
-  components: {
-    OhPalette,
-    OhPicker,
-    WdButton,
-  },
-  $injets: {
-    module: ImagerModule,
-    inject: {
-      app: ApplicationProvider,
-      loader: Loader,
-      avatarImager: AvatarImager,
-    },
-  },
   data() {
     return {
-      tab: 'torso',
-      type: 'ch',
-      gender: 'M',
-      buttons: {
-        head: ['hr', 'ha', 'he', 'ea', 'fa'],
-        torso: ['ch', 'cc', 'cp', 'ca'],
-        lower: ['lg', 'sh', 'wa'],
+      manifest,
+      partLabels: {
+        hair: 'Saç',
+        eyes: 'Göz',
+        clothing: 'Kıyafet',
+        accessory: 'Aksesuar',
       },
-      figure: HumanFigure.decode('hr-100.hd-190-7.ch-210-66.lg-270-82.sh-290-80'),
+      characterId: 'stardust-wayfinder',
+      selectedParts: Object.assign({}, manifest.characters['stardust-wayfinder'].parts),
+      avatarAdapter: null,
+      previewApp: null,
+      previewAvatar: null,
+      renderSequence: 0,
     }
   },
   computed: {
-    encodedFigure() {
-      return HumanFigure.encode(this.figure)
+    encodedLook() {
+      return encodeEternalLook(this.characterId, this.selectedParts)
     },
   },
-  methods: {},
+  async mounted() {
+    this.previewApp = new Application({
+      view: this.$refs.preview,
+      transparent: true,
+      antialias: false,
+      autoDensity: true,
+      resolution: Math.min(window.devicePixelRatio || 1, 2),
+      resizeTo: this.$refs.preview.parentElement,
+    })
+    this.avatarAdapter = await this.$injets.get(EternalAvatarAdapter)
+    await this.renderPreview()
+  },
+  beforeDestroy() {
+    this.renderSequence += 1
+    if (this.previewAvatar) this.previewAvatar.destroy()
+    if (this.previewApp) this.previewApp.destroy(false, { children: true, texture: false, baseTexture: false })
+  },
+  methods: {
+    selectCharacter() {
+      this.selectedParts = Object.assign({}, this.manifest.characters[this.characterId].parts)
+      this.renderPreview()
+    },
+    async renderPreview() {
+      if (!this.avatarAdapter || !this.previewApp) return
+      const sequence = ++this.renderSequence
+      const avatar = await this.avatarAdapter.createCharacter(this.characterId, 4, this.selectedParts)
+      if (sequence !== this.renderSequence) {
+        avatar.destroy()
+        return
+      }
+
+      if (this.previewAvatar) this.previewAvatar.destroy()
+      this.previewAvatar = avatar
+      avatar.container.scale.set(1.35)
+      avatar.container.position.set(
+        this.previewApp.renderer.screen.width / 2,
+        this.previewApp.renderer.screen.height - 12,
+      )
+      avatar.setAnimation('idle', 4)
+      this.previewApp.stage.addChild(avatar.container)
+    },
+  },
 }
 </script>
+
 <style lang="stylus">
 .oh-wardrobe {
   display: flex;
   flex-flow: column;
   width: 100%;
   height: 100%;
+  color: #f3efff;
+  background: #171427;
 
-  .px-tab-list {
-    flex: 0 auto;
+  &-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(211, 196, 255, 0.18);
   }
 
-  .row {
-    flex: 1;
-    display: flex;
-    overflow: hidden;
-    padding: 8px;
+  &-header span {
+    color: #b9b2cd;
+    font-size: 12px;
+  }
 
-    .column + .column {
-      margin-left: 8px;
-    }
+  &-content {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  &-controls {
+    display: flex;
+    flex: 0 0 240px;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &-controls label {
+    color: #d8caff;
+    font-size: 12px;
+  }
+
+  &-controls select {
+    width: 100%;
+    padding: 7px 8px;
+    color: #f8f4ff;
+    background: #28213f;
+    border: 1px solid #51466d;
+    border-radius: 4px;
+  }
+
+  &-part {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  &-look {
+    margin-top: auto;
+    overflow-wrap: anywhere;
+    color: #aaa0c2;
+    font-size: 11px;
   }
 
   &-preview {
-    width: 200px;
-    background: red;
-  }
-
-  &-looks {
-    width: 128px;
-    background: blue;
-  }
-
-  .oh-part-picker {
-    flex: 1;
-    width: 100%;
-    overflow: hidden;
-  }
-
-  &-tabs {
-    width: 100%;
-    height: 100%;
-    background: none;
-  }
-
-  &-tab {
+    position: relative;
     display: flex;
-    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 58%, #39304f 0, #211b32 62%, #171427 100%);
+    border: 1px solid rgba(211, 196, 255, 0.14);
+    border-radius: 6px;
+  }
+
+  &-preview canvas {
+    display: block;
     width: 100%;
     height: 100%;
-
-    &-parts {
-      flex: 0 auto;
-      display: flex;
-      align-items: center;
-
-      .oh-wardrobe-button {
-        color: #FFF;
-      }
-    }
+    image-rendering: pixelated;
   }
 }
 </style>

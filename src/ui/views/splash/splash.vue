@@ -14,7 +14,7 @@
 </template>
 
 <script>
-import { Loader } from '../../../engine/loader'
+import { EternalAvatarAdapter } from '../../../game/imager/avatar/eternal'
 
 export default {
   name: 'HotelSplash',
@@ -25,24 +25,12 @@ export default {
   },
   methods: {
     async loadAssets() {
-      const loader = await this.$injets.get(Loader)
-      // Download assets
-      await loader
-        .add({
-          figuremap: 'figuremap.json',
-          figuredata: 'figuredata.json',
-          partsets: 'HabboAvatarPartSets.json',
-          avatarActions: 'HabboAvatarActions.json',
-          geometry: 'HabboAvatarGeometry.json',
-          animations: 'HabboAvatarAnimations.json',
-          effectmap: 'effectmap.json',
-        })
-        .progress((loaded, total) => {
-          this.progress = (loaded / total) * 100
-        })
-        .wait()
+      this.progress = 10
+      const avatarAdapter = await this.$injets.get(EternalAvatarAdapter)
+      await avatarAdapter.preload()
+      this.progress = 100
 
-      this.$emit('splash-ready', loader)
+      this.$emit('splash-ready')
 
       this.$router.replace({ name: 'game' })
     },
